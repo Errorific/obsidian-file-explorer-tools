@@ -548,12 +548,13 @@ describe('createExplorerAdapter', () => {
 		]);
 	});
 
-	it('uses the file explorer internal toolbar when addAction is unavailable', () => {
+	it('uses the file explorer internal toolbar instead of view header actions', () => {
 		const { toolbarElement, view } = createView();
 		const addNavButton = vi.fn(() => toolbarElement);
+		const addAction = vi.fn(() => toolbarElement);
 		const adapter = createExplorerAdapter({
 			...view,
-			addAction: undefined,
+			addAction,
 			headerDom: { addNavButton },
 		});
 		const callback = vi.fn();
@@ -565,6 +566,30 @@ describe('createExplorerAdapter', () => {
 		});
 
 		expect(addNavButton).toHaveBeenCalledWith(
+			'wrench',
+			'Check compatibility',
+			expect.any(Function),
+		);
+		expect(addAction).not.toHaveBeenCalled();
+		dispose?.();
+		expect(toolbarElement.remove).toHaveBeenCalledOnce();
+	});
+
+	it('falls back to view header actions when the internal toolbar is unavailable', () => {
+		const { toolbarElement, view } = createView();
+		const adapter = createExplorerAdapter({
+			...view,
+			headerDom: undefined,
+		});
+		const callback = vi.fn();
+
+		const dispose = adapter.addToolbarAction({
+			icon: 'wrench',
+			title: 'Check compatibility',
+			callback,
+		});
+
+		expect(view.addAction).toHaveBeenCalledWith(
 			'wrench',
 			'Check compatibility',
 			expect.any(Function),

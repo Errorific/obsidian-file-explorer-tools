@@ -458,14 +458,14 @@ class ObsidianExplorerAdapter implements ExplorerAdapter {
 		add: NonNullable<InternalExplorerView['addAction']>;
 		receiver: InternalExplorerView | InternalExplorerHeader;
 	} | null {
-		if (typeof this.view.addAction === 'function') {
-			return { add: this.view.addAction, receiver: this.view };
-		}
 		if (typeof this.view.headerDom?.addNavButton === 'function') {
 			return {
 				add: this.view.headerDom.addNavButton,
 				receiver: this.view.headerDom,
 			};
+		}
+		if (typeof this.view.addAction === 'function') {
+			return { add: this.view.addAction, receiver: this.view };
 		}
 		return null;
 	}
