@@ -575,11 +575,59 @@ describe('createExplorerAdapter', () => {
 		expect(toolbarElement.remove).toHaveBeenCalledOnce();
 	});
 
+	it('uses the internal toolbar when view header actions are unavailable', () => {
+		const { toolbarElement, view } = createView();
+		const addNavButton = vi.fn(() => toolbarElement);
+		const adapter = createExplorerAdapter({
+			...view,
+			addAction: undefined,
+			headerDom: { addNavButton },
+		});
+		const callback = vi.fn();
+
+		const dispose = adapter.addToolbarAction({
+			icon: 'wrench',
+			title: 'Check compatibility',
+			callback,
+		});
+
+		expect(addNavButton).toHaveBeenCalledWith(
+			'wrench',
+			'Check compatibility',
+			expect.any(Function),
+		);
+		dispose?.();
+		expect(toolbarElement.remove).toHaveBeenCalledOnce();
+	});
+
 	it('falls back to view header actions when the internal toolbar is unavailable', () => {
 		const { toolbarElement, view } = createView();
 		const adapter = createExplorerAdapter({
 			...view,
 			headerDom: undefined,
+		});
+		const callback = vi.fn();
+
+		const dispose = adapter.addToolbarAction({
+			icon: 'wrench',
+			title: 'Check compatibility',
+			callback,
+		});
+
+		expect(view.addAction).toHaveBeenCalledWith(
+			'wrench',
+			'Check compatibility',
+			expect.any(Function),
+		);
+		dispose?.();
+		expect(toolbarElement.remove).toHaveBeenCalledOnce();
+	});
+
+	it('falls back to view header actions when the internal toolbar has no addNavButton', () => {
+		const { toolbarElement, view } = createView();
+		const adapter = createExplorerAdapter({
+			...view,
+			headerDom: {},
 		});
 		const callback = vi.fn();
 
