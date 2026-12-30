@@ -382,11 +382,11 @@ Before building features, create a minimal adapter and verify it against the tes
 
 This phase must fail clearly if the installed Obsidian version has incompatible internals.
 
-The Obsidian 1.13.7 probe found that the file explorer extends `View` rather than `ItemView`, so it does not expose `addAction()`. Toolbar actions use the explorer's guarded `headerDom.addNavButton()` capability.
+The Obsidian 1.13.7 probe found that the file explorer extends `View` rather than `ItemView`, so it does not expose `addAction()`. In Obsidian 1.16.2 the file explorer extends `ItemView`, so it also exposes the inherited `view.addAction()` method. That method adds buttons to the generic view header, which is hidden for the file explorer in the sidebar, rather than to the explorer toolbar. Toolbar actions therefore prefer the explorer's guarded `view.headerDom.addNavButton()` capability and only fall back to `view.addAction()` when `addNavButton` is absent.
 
-#### Verified Obsidian 1.13.7 internals
+#### Verified Obsidian internals
 
-The compatibility probe established the following implementation details. They remain undocumented assumptions and must be accessed only through the explorer adapter:
+The compatibility probe established the following implementation details. They remain undocumented assumptions and must be accessed only through the explorer adapter. Toolbar registration was re-verified against Obsidian 1.16.2; the remaining details were verified against Obsidian 1.13.7.
 
 - Explorer items are stored in `view.fileItems`, keyed by vault-relative path.
 - The current core sort mode is stored in `view.sortOrder` using `alphabetical`, `alphabeticalReverse`, `byModifiedTime`, `byModifiedTimeReverse`, `byCreatedTime`, or `byCreatedTimeReverse`.
@@ -396,7 +396,7 @@ The compatibility probe established the following implementation details. They r
 - Selection uses `tree.clearSelectedDoms()`, `tree.selectItem(item)`, and `tree.setFocusedItem(item, scroll)`.
 - Virtualized scrolling uses `tree.infinityScroll.scrollIntoView(item, padding)`.
 - Explorer content renders beneath `view.navFileContainerEl`, whose subtree mutations reveal rerenders.
-- Explorer toolbar controls are registered through `view.headerDom.addNavButton()`.
+- Explorer toolbar controls are registered through `view.headerDom.addNavButton()`. The inherited `view.addAction()` targets the view header rather than the explorer toolbar and is used only as a fallback when `addNavButton` is unavailable.
 
 ### Phase 3: Sorting engine
 

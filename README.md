@@ -131,6 +131,7 @@ File Explorer Tools integrates with parts of Obsidian's built-in file explorer t
 The current version has been manually verified with:
 
 - Obsidian 1.13.7
+- Obsidian 1.16.2
 - Folder Notes 1.8.26
 
 Do not enable File Explorer Tools and another plugin that replaces file explorer sorting or hiding at the same time. In particular, File Explorer Tools is not compatible with Flexplorer because both plugins control the same explorer behavior.
